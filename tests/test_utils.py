@@ -39,12 +39,11 @@ class TestHtmlToMarkdown:
         assert "**sample**" in result or "<strong>sample</strong>" in result
         assert "*formatting*" in result or "<em>formatting</em>" in result
 
-    def test_links_preserved(self, html_with_links: str) -> None:
+    def test_links_preserved(self) -> None:
         """Test that links are preserved in markdown."""
-        result = html_to_markdown(html_with_links)
+        result = html_to_markdown('<a href="https://example.com">External Link</a>')
 
-        assert "https://example.com" in result
-        assert "External Link" in result
+        assert result == "[External Link](https://example.com)"
 
 
 class TestHtmlToText:
