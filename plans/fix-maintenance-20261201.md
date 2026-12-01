@@ -8,3 +8,5 @@
 - [x] Pin uv 0.13.10 in CI and image builds. Verify it consumes the same locked dependency graph and exports the same requirements and hashes.
 - [x] Run the locked quality checks and verify the wheel and source distribution build. Verify the amd64 offline smoke test and record remaining image validation in the handoff.
 - [x] Review all changes against the fetched default branch and stage the fixes for one maintenance pull request.
+- [x] Verify the image build on amd64 and emulated arm64 with uv's bytecode timeout set to 300 seconds. Both builds passed. The amd64 offline smoke passed. The arm64 scan reported one critical and 90 high findings, with no fixed versions listed for those findings.
+- [?] Verify Chromium on native arm64. The offline rendering check failed under local QEMU on both the published image and the maintenance candidate.

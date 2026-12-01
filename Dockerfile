@@ -47,7 +47,9 @@ RUN /usr/local/bin/python -m pip uninstall -y pip
 COPY pyproject.toml uv.lock README.md ./
 
 # Install the exact locked production dependency graph without the project itself.
+# QEMU builds need extra time to compile the generated Playwright bindings.
 ENV UV_COMPILE_BYTECODE=1 \
+    UV_COMPILE_BYTECODE_TIMEOUT=300 \
     UV_LINK_MODE=copy \
     PATH="/app/.venv/bin:$PATH"
 RUN uv sync --frozen --no-dev --extra perplexity --extra playwright --no-install-project
