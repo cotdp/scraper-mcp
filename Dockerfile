@@ -1,4 +1,4 @@
-# Use Python 3.12 slim image as base
+# Use the Python slim image as base.
 FROM python:3.15-slim
 
 # Build-time proxy arguments (for package installation)
@@ -37,7 +37,7 @@ RUN apt-get update && \
     && rm -rf /var/lib/apt/lists/*
 
 # Pin uv so release builds use a reproducible installer.
-COPY --from=ghcr.io/astral-sh/uv:0.13.3 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
 
 # uv installs the runtime environment. Remove unused bootstrap pip and its
 # vendored dependencies so their advisories do not ship in the production image.
