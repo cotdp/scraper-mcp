@@ -124,7 +124,7 @@ class CacheManager:
             url: URL to determine TTL for
 
         Returns:
-            TTL in seconds (0 means the entry expires immediately)
+            TTL in seconds (0 means the response must not be stored)
         """
         # Import here to avoid circular dependency
         from scraper_mcp.admin.service import get_config

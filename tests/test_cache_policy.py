@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterator
 from datetime import timedelta
 from unittest.mock import Mock
@@ -11,6 +12,7 @@ import requests
 
 from scraper_mcp import cache
 from scraper_mcp.admin import service as admin_service
+from scraper_mcp.cache_manager import get_cache_manager
 from scraper_mcp.providers import RequestsProvider
 from scraper_mcp.tools import router, service
 
@@ -79,6 +81,39 @@ async def test_zero_ttl_always_fetches_fresh_content(origin: Origin) -> None:
     admin_service.update_config({"cache_ttl_default": 0})
 
     assert await fetch_text("https://example.com/page") == "v1"
+    assert await fetch_text("https://example.com/page") == "v2"
+
+
+async def test_zero_ttl_response_is_not_reused_after_clock_rollback(origin: Origin) -> None:
+    admin_service.update_config({"cache_ttl_default": 0})
+
+    assert await fetch_text("https://example.com/page") == "v1"
+    origin.now -= 5
+    assert await fetch_text("https://example.com/page") == "v2"
+
+
+async def test_zero_ttl_response_leaves_existing_entries_intact(origin: Origin) -> None:
+    storage = get_cache_manager().cache
+    cached_url = "https://example.com/cached"
+    assert await fetch_text(cached_url) == "v1"
+    storage.size_limit = storage.volume() * 2 - 1  # A second response fits only by evicting.
+
+    admin_service.update_config({"cache_ttl_default": 0})
+    assert await fetch_text("https://example.com/uncached") == "v2"
+    assert await fetch_text(cached_url) == "v1"
+
+
+async def test_unrepresentable_ttl_is_ignored_and_caching_continues(origin: Origin) -> None:
+    largest = int(sys.float_info.max)
+    assert admin_service.update_config({"cache_ttl_default": 60})["updated"]
+    assert not admin_service.update_config({"cache_ttl_default": largest * 10})["updated"]
+    assert admin_service.get_config("cache_ttl_default") == 60
+
+    assert await fetch_text("https://example.com/page") == "v1"
+    assert await fetch_text("https://example.com/page") == "v1"
+    origin.now += 60
+    assert admin_service.update_config({"cache_ttl_default": largest})["updated"]
+    assert await fetch_text("https://example.com/page") == "v2"
     assert await fetch_text("https://example.com/page") == "v2"
 
 

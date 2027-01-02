@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 from typing import Any
 
 from scraper_mcp.cache import clear_all_cache, get_cache_stats
@@ -253,7 +254,12 @@ def update_config(config_updates: dict[str, Any]) -> dict[str, Any]:
             ):
                 candidate[key] = value
                 updated.append(key)
-            elif key.startswith("cache_ttl_") and type(value) is int and value >= 0:
+            elif (
+                key.startswith("cache_ttl_")
+                and type(value) is int
+                # Expiry is stored as a float, so larger integers cannot be represented.
+                and 0 <= value <= sys.float_info.max
+            ):
                 candidate[key] = value
                 updated.append(key)
             elif key in ("proxy_enabled", "verify_ssl") and isinstance(value, bool):
