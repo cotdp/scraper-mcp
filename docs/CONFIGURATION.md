@@ -263,6 +263,8 @@ The dashboard Config tab allows runtime adjustments without restart.
 ### Important Notes
 
 - Changes apply immediately without restart
+- Cache TTL changes apply to newly stored responses; existing entries keep their
+  original expiry until the cache is cleared. A TTL of 0 disables reuse
 - Settings reset when the server restarts
 - Use `.env` file for permanent configuration
 

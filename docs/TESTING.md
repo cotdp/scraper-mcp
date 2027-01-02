@@ -47,6 +47,8 @@ Useful test boundaries include:
 - `test_proxy_credentials.py`: credential redaction and cache exposure.
 - `test_cache_security.py`: JSON-only decoding, legacy-cache isolation, TTL/LRU,
   storage permissions, and concurrent threads/processes.
+- `test_cache_policy.py`: default/runtime TTLs, output options, and invalidation
+  observed through the scraping tools with a fake clock.
 - `test_release_guard.py`: release decisions against disposable Git histories.
 
 Add tests at the boundary where behavior changes. Mock network providers for
