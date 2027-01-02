@@ -359,8 +359,10 @@ class RequestsProvider(ScraperProvider):
                 # Store in cache if enabled
                 if self.cache_enabled and self.cache_manager and cache_key:
                     ttl = self.cache_manager.get_ttl_for_url(original_url)
-                    self.cache_manager.set(cache_key, result, expire=ttl)
-                    logger.debug(f"Cached result for URL: {original_url} (TTL: {ttl}s)")
+                    # A zero-TTL write could evict live entries or resurface on clock rollback.
+                    if ttl > 0:
+                        self.cache_manager.set(cache_key, result, expire=ttl)
+                        logger.debug(f"Cached result for URL: {original_url} (TTL: {ttl}s)")
 
                 return result
 
