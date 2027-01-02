@@ -118,26 +118,29 @@ class CacheManager:
         return hashlib.sha256(key_str.encode()).hexdigest()
 
     def get_ttl_for_url(self, url: str) -> int:
-        """Determine appropriate TTL based on URL pattern.
+        """Determine appropriate TTL based on URL pattern and runtime configuration.
 
         Args:
             url: URL to determine TTL for
 
         Returns:
-            TTL in seconds
+            TTL in seconds (0 means the entry expires immediately)
         """
+        # Import here to avoid circular dependency
+        from scraper_mcp.admin.service import get_config
+
         url_lower = url.lower()
 
         # Static assets and CDN content
         if any(pattern in url_lower for pattern in ["static", "cdn", "cloudfront"]):
-            return STATIC_ASSET_TTL
+            return int(get_config("cache_ttl_static", STATIC_ASSET_TTL))
 
         # Real-time or API data
         if any(pattern in url_lower for pattern in ["api", "realtime", "live"]):
-            return REALTIME_DATA_TTL
+            return int(get_config("cache_ttl_realtime", REALTIME_DATA_TTL))
 
         # Default TTL
-        return DEFAULT_TTL
+        return int(get_config("cache_ttl_default", DEFAULT_TTL))
 
     def get(self, key: str, default: Any = None) -> Any:
         """Get value from cache.
